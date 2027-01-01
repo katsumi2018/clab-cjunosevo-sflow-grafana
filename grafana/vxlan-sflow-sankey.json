@@ -1,0 +1,928 @@
+{
+  "title": "VXLAN | VNI・VTEP",
+  "uid": "vxlan-hover-inside",
+  "schemaVersion": 39,
+  "version": 6,
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "refresh": "10s",
+  "templating": {
+    "list": [
+      {
+        "name": "DS_PROM",
+        "type": "datasource",
+        "query": "prometheus",
+        "label": "Prometheus",
+        "refresh": 1,
+        "current": {},
+        "options": []
+      },
+      {
+        "name": "window",
+        "label": "平均区間",
+        "type": "custom",
+        "query": "1m,2m,5m,10m",
+        "current": {
+          "text": "2m",
+          "value": "2m"
+        },
+        "options": [
+          {
+            "text": "1m",
+            "value": "1m",
+            "selected": false
+          },
+          {
+            "text": "2m",
+            "value": "2m",
+            "selected": true
+          },
+          {
+            "text": "5m",
+            "value": "5m",
+            "selected": false
+          },
+          {
+            "text": "10m",
+            "value": "10m",
+            "selected": false
+          }
+        ]
+      },
+      {
+        "name": "agent",
+        "label": "sFlow Agent",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${DS_PROM}"
+        },
+        "definition": "label_values(vxlan_samples_total, agent_ip)",
+        "query": {
+          "query": "label_values(vxlan_samples_total, agent_ip)",
+          "refId": "var-agent"
+        },
+        "refresh": 2,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "name": "src",
+        "label": "src_vtep",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${DS_PROM}"
+        },
+        "definition": "label_values(vxlan_samples_total, src_vtep)",
+        "query": {
+          "query": "label_values(vxlan_samples_total, src_vtep)",
+          "refId": "var-src"
+        },
+        "refresh": 2,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "name": "dst",
+        "label": "dst_vtep",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${DS_PROM}"
+        },
+        "definition": "label_values(vxlan_samples_total, dst_vtep)",
+        "query": {
+          "query": "label_values(vxlan_samples_total, dst_vtep)",
+          "refId": "var-dst"
+        },
+        "refresh": 2,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "name": "vni",
+        "label": "vni",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${DS_PROM}"
+        },
+        "definition": "label_values(vxlan_samples_total, vni)",
+        "query": {
+          "query": "label_values(vxlan_samples_total, vni)",
+          "refId": "var-vni"
+        },
+        "refresh": 2,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "推定 L2 帯域",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROM}"
+      },
+      "targets": [
+        {
+          "expr": "sum (rate(vxlan_bytes_total{agent_ip=~\"${agent:regex}\",src_vtep=~\"${src:regex}\",dst_vtep=~\"${dst:regex}\",vni=~\"${vni:regex}\"}[$window])) * 8",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROM}"
+          },
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "推定パケット数 / 秒",
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROM}"
+      },
+      "targets": [
+        {
+          "expr": "sum (rate(vxlan_packets_total{agent_ip=~\"${agent:regex}\",src_vtep=~\"${src:regex}\",dst_vtep=~\"${dst:regex}\",vni=~\"${vni:regex}\"}[$window]))",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROM}"
+          },
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "pps",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "観測中の VNI",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROM}"
+      },
+      "targets": [
+        {
+          "expr": "count(sum by (vni) (rate(vxlan_samples_total{agent_ip=~\"${agent:regex}\",src_vtep=~\"${src:regex}\",dst_vtep=~\"${dst:regex}\",vni=~\"${vni:regex}\"}[$window])) > 0) or vector(0)",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROM}"
+          },
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "実サンプル数 / 秒",
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROM}"
+      },
+      "targets": [
+        {
+          "expr": "sum (rate(vxlan_samples_total{agent_ip=~\"${agent:regex}\",src_vtep=~\"${src:regex}\",dst_vtep=~\"${dst:regex}\",vni=~\"${vni:regex}\"}[$window]))",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROM}"
+          },
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 13,
+      "type": "volkovlabs-echarts-panel",
+      "title": "Source VTEP → sFlow Node → Destination VTEP → VNI",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 23
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROM}"
+      },
+      "targets": [
+        {
+          "expr": "sum by (src_vtep,agent_ip,dst_vtep,vni) (rate(vxlan_bytes_total{agent_ip=~\"${agent:regex}\",src_vtep=~\"${src:regex}\",dst_vtep=~\"${dst:regex}\",vni=~\"${vni:regex}\"}[$window])) * 8 > 0",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROM}"
+          },
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "options": {
+        "getOption": "const nodes=new Map(), edges=new Map();\nfor(const frame of context.panel.data.series){\n const f=frame.fields;\n const col=(key)=>f.find(x=>x.name===key);\n const cols=['src_vtep','agent_ip','dst_vtep','vni'].map(col);\n const val=col('Value')||f.find(x=>x.type==='number');\n if(!val||cols.some(x=>!x))continue;\n for(let i=0;i<val.values.length;i++){\n  const v=Number(val.values[i]);if(!(v>0))continue;\n  const ids=cols.map((x,j)=>{\n   const label=(j===3?'VNI ':'')+String(x.values[i]),name=j+'|'+label;\n   nodes.set(name,{name,depth:j,label:{position:j===3?'left':'right'}});\n   return name;\n  });\n  for(let j=0;j<3;j++){\n   const source=ids[j],target=ids[j+1],key=source+'>'+target;\n   edges.set(key,{source,target,value:v+(edges.get(key)?.value||0)});\n  }\n }\n}\nconst label=s=>s.slice(2);\nconst fmt=v=>{const i=Math.min(4,Math.max(0,Math.floor(Math.log10(v||1)/3)));return (v/1000**i).toFixed(1)+' '+['bps','kbps','Mbps','Gbps','Tbps'][i]};\nconst titles = [\"Source VTEP\", \"sFlow Node\", \"Destination VTEP\", \"VNI\"];\nconst graphic=titles.map((text,i)=>({\n type:'text',silent:true,top:9,\n ...(i===0?{left:'3%'}:i===titles.length-1?{right:'3%'}:{left:'center'}),\n style:{text,fill:context.grafana?.theme?.isDark===false?'#1f354b':'#e3edf7',font:'bold 14px sans-serif'}\n}));\nif(titles.length===4){\n graphic[1].left='32%';\n graphic[2].left='61%';\n}\nconst describe=id=>{\n const level=Number(id[0]);\n const value=label(id);\n return titles[level]==='VNI'?value:titles[level]+'  '+value;\n};\nreturn {graphic,tooltip:{trigger:'item',confine:true,renderMode:'richText',formatter:p=>{\n const d=p.data;\n const v=d.source?d.value:Math.max(...['source','target'].map(k=>Array.from(edges.values()).reduce((s,e)=>s+(e[k]===d.name?e.value:0),0)));\n return (d.source?describe(d.source)+'\\n→ '+describe(d.target):describe(d.name))+'\\n'+fmt(v);\n}},series:[{type:'sankey',left:'3%',right:'3%',top:50,bottom:30,nodeWidth:22,nodeGap:24,draggable:false,data:Array.from(nodes.values()),links:Array.from(edges.values()),lineStyle:{color:'gradient',opacity:0.45},emphasis:{focus:'adjacency'},label:{formatter:p=>label(p.name),color:context.grafana?.theme?.isDark !== false?'#eee':'#222'},edgeLabel:{show:false}}]};\n",
+        "renderer": "canvas",
+        "editorMode": "code"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "transformations": []
+    },
+    {
+      "id": 14,
+      "type": "volkovlabs-echarts-panel",
+      "title": "Source VTEP → VNI → Destination VTEP",
+      "gridPos": {
+        "x": 0,
+        "y": 27,
+        "w": 24,
+        "h": 23
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROM}"
+      },
+      "targets": [
+        {
+          "expr": "sum by (vni,src_vtep,dst_vtep) (rate(vxlan_bytes_total{agent_ip=~\"${agent:regex}\",src_vtep=~\"${src:regex}\",dst_vtep=~\"${dst:regex}\",vni=~\"${vni:regex}\"}[$window])) * 8 > 0",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROM}"
+          },
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "options": {
+        "getOption": "const keys=['vni','src_vtep','dst_vtep'];\nconst nodes=new Map(),links=new Map();\nfor(const frame of context.panel.data.series){\n const cols=keys.map(k=>frame.fields.find(f=>f.name===k));\n const val=frame.fields.find(f=>f.name==='Value')||frame.fields.find(f=>f.type==='number');\n if(cols.some(c=>!c)||!val) continue;\n for(let i=0;i<val.values.length;i++){\n  const [v,s,d]=cols.map(f=>String(f.values[i]));\n  const w=Number(val.values[i]);if(!(w>0))continue;\n  const color=['#43b8ad','#649cf4','#faaf52','#b794f6','#f4799b','#69d3ea'][Math.floor(+v/100)%6];\n  const labels=[s,'VNI '+v,d];\n  const ids=labels.map((label,j)=>{\n   const name=JSON.stringify([j,j===1?v:0,label]);\n   nodes.set(name,{name,depth:j,itemStyle:{color:j===1?color:j===0?'#5ad6ae':'#72b4ec'},label:{position:j===2?'left':'right'}});\n   return name;\n  });\n  for(let j=0;j<2;j++){\n   const source=ids[j],target=ids[j+1],k=source+target;\n   links.set(k,{source,target,value:w+(links.get(k)?.value||0),lineStyle:{color}});\n  }\n }\n}\nconst label=x=>JSON.parse(x)[2];\nconst fmt=n=>{let i=Math.max(0,Math.min(4,Math.floor(Math.log10(n||1)/3)));return (n/1000**i).toFixed(1)+' '+['bps','kbps','Mbps','Gbps','Tbps'][i]};\nif(!links.size)return {title:{text:'該当するサンプルがありません',left:'center',top:'middle'},series:[]};\nconst titles = [\"Source VTEP\", \"VNI\", \"Destination VTEP\"];\nconst graphic=titles.map((text,i)=>({\n type:'text',silent:true,top:9,\n ...(i===0?{left:'3%'}:i===titles.length-1?{right:'3%'}:{left:'center'}),\n style:{text,fill:context.grafana?.theme?.isDark===false?'#1f354b':'#e3edf7',font:'bold 14px sans-serif'}\n}));\nif(titles.length===4){\n graphic[1].left='32%';\n graphic[2].left='61%';\n}\nconst describe=id=>{\n const level=JSON.parse(id)[0];\n const value=label(id);\n return titles[level]==='VNI'?value:titles[level]+'  '+value;\n};\nreturn {graphic,tooltip:{trigger:'item',confine:true,renderMode:'richText',formatter:p=>{\n const d=p.data,id=d.source||d.name;\n const n=d.source?d.value:Math.max(...['source','target'].map(k=>Array.from(links.values()).reduce((s,e)=>s+(e[k]===id?e.value:0),0)));\n const path=d.source?describe(id)+'\\n→ '+describe(d.target):describe(id);\n return path+'\\n'+fmt(n);\n}},series:[{type:'sankey',data:Array.from(nodes.values()).sort((a,b)=>JSON.parse(a.name)[1]-JSON.parse(b.name)[1]),links:Array.from(links.values()),left:'3%',right:'3%',top:50,bottom:20,nodeGap:12,nodeWidth:19,draggable:false,layoutIterations:0,lineStyle:{opacity:0.4},emphasis:{focus:'adjacency'},label:{formatter:p=>label(p.name),color:context.grafana?.theme?.isDark!==false?'#eee':'#222'},edgeLabel:{show:false}}]};\n",
+        "renderer": "canvas",
+        "editorMode": "code"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "transformations": []
+    },
+    {
+      "id": 15,
+      "type": "volkovlabs-echarts-panel",
+      "title": "Source VTEP → Destination VTEP → VNI",
+      "gridPos": {
+        "x": 0,
+        "y": 50,
+        "w": 24,
+        "h": 23
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROM}"
+      },
+      "targets": [
+        {
+          "expr": "sum by (vni,src_vtep,dst_vtep) (rate(vxlan_bytes_total{agent_ip=~\"${agent:regex}\",src_vtep=~\"${src:regex}\",dst_vtep=~\"${dst:regex}\",vni=~\"${vni:regex}\"}[$window])) * 8 > 0",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROM}"
+          },
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "options": {
+        "getOption": "const keys=['vni','src_vtep','dst_vtep'];\nconst nodes=new Map(),links=new Map();\nfor(const frame of context.panel.data.series){\n const cols=keys.map(k=>frame.fields.find(f=>f.name===k));\n const val=frame.fields.find(f=>f.name==='Value')||frame.fields.find(f=>f.type==='number');\n if(cols.some(c=>!c)||!val) continue;\n for(let i=0;i<val.values.length;i++){\n  const [v,s,d]=cols.map(f=>String(f.values[i]));\n  const w=Number(val.values[i]);if(!(w>0))continue;\n  const color=['#43b8ad','#649cf4','#faaf52','#b794f6','#f4799b','#69d3ea'][Math.floor(+v/100)%6];\n  const labels=[s,d,'VNI '+v];\n  const ids=labels.map((label,j)=>{\n   const name=JSON.stringify([j,j===2?v:0,label]);\n   nodes.set(name,{name,depth:j,itemStyle:{color:j===2?color:j===0?'#5ad6ae':'#72b4ec'},label:{position:j===2?'left':'right'}});\n   return name;\n  });\n  for(let j=0;j<2;j++){\n   const source=ids[j],target=ids[j+1],k=source+target;\n   links.set(k,{source,target,value:w+(links.get(k)?.value||0),lineStyle:{color:j===0?'#5ad6ae':color}});\n  }\n }\n}\nconst label=x=>JSON.parse(x)[2];\nconst fmt=n=>{let i=Math.max(0,Math.min(4,Math.floor(Math.log10(n||1)/3)));return (n/1000**i).toFixed(1)+' '+['bps','kbps','Mbps','Gbps','Tbps'][i]};\nif(!links.size)return {title:{text:'該当するサンプルがありません',left:'center',top:'middle'},series:[]};\nconst titles = [\"Source VTEP\", \"Destination VTEP\", \"VNI\"];\nconst graphic=titles.map((text,i)=>({\n type:'text',silent:true,top:9,\n ...(i===0?{left:'3%'}:i===titles.length-1?{right:'3%'}:{left:'center'}),\n style:{text,fill:context.grafana?.theme?.isDark===false?'#1f354b':'#e3edf7',font:'bold 14px sans-serif'}\n}));\nif(titles.length===4){\n graphic[1].left='32%';\n graphic[2].left='61%';\n}\nconst describe=id=>{\n const level=JSON.parse(id)[0];\n const value=label(id);\n return titles[level]==='VNI'?value:titles[level]+'  '+value;\n};\nreturn {graphic,tooltip:{trigger:'item',confine:true,renderMode:'richText',formatter:p=>{\n const d=p.data,id=d.source||d.name;\n const n=d.source?d.value:Math.max(...['source','target'].map(k=>Array.from(links.values()).reduce((s,e)=>s+(e[k]===id?e.value:0),0)));\n const path=d.source?describe(id)+'\\n→ '+describe(d.target):describe(id);\n return path+'\\n'+fmt(n);\n}},series:[{type:'sankey',data:Array.from(nodes.values()).sort((a,b)=>JSON.parse(a.name)[1]-JSON.parse(b.name)[1]),links:Array.from(links.values()),left:'3%',right:'3%',top:50,bottom:20,nodeGap:12,nodeWidth:19,draggable:false,layoutIterations:0,lineStyle:{opacity:0.4},emphasis:{focus:'adjacency'},label:{formatter:p=>label(p.name),color:context.grafana?.theme?.isDark!==false?'#eee':'#222'},edgeLabel:{show:false}}]};\n",
+        "renderer": "canvas",
+        "editorMode": "code"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "transformations": []
+    },
+    {
+      "id": 10,
+      "type": "table",
+      "title": "VNI 別の通信一覧 • 推定帯域",
+      "gridPos": {
+        "x": 0,
+        "y": 73,
+        "w": 24,
+        "h": 16
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROM}"
+      },
+      "targets": [
+        {
+          "expr": "sum by (src_vtep,agent_ip,dst_vtep,vni) (rate(vxlan_bytes_total{agent_ip=~\"${agent:regex}\",src_vtep=~\"${src:regex}\",dst_vtep=~\"${dst:regex}\",vni=~\"${vni:regex}\"}[$window])) * 8 > 0",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROM}"
+          },
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Value",
+            "desc": true
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "帯域"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bps"
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "vni": 0,
+              "src_vtep": 1,
+              "dst_vtep": 2,
+              "agent_ip": 3,
+              "Value": 4
+            },
+            "renameByName": {
+              "src_vtep": "Source VTEP",
+              "agent_ip": "sFlow Node",
+              "dst_vtep": "Destination VTEP",
+              "vni": "VNI",
+              "Value": "帯域"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "VNI 別 • 推定 bps",
+      "gridPos": {
+        "x": 0,
+        "y": 89,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROM}"
+      },
+      "targets": [
+        {
+          "expr": "sum by (vni) (rate(vxlan_bytes_total{agent_ip=~\"${agent:regex}\",src_vtep=~\"${src:regex}\",dst_vtep=~\"${dst:regex}\",vni=~\"${vni:regex}\"}[$window])) * 8",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROM}"
+          },
+          "legendFormat": "VNI {{vni}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic",
+            "fixedColor": "green"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "VNI 別 • 推定 pps",
+      "gridPos": {
+        "x": 12,
+        "y": 89,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROM}"
+      },
+      "targets": [
+        {
+          "expr": "sum by (vni) (rate(vxlan_packets_total{agent_ip=~\"${agent:regex}\",src_vtep=~\"${src:regex}\",dst_vtep=~\"${dst:regex}\",vni=~\"${vni:regex}\"}[$window]))",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROM}"
+          },
+          "legendFormat": "VNI {{vni}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "pps",
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "送信元 VTEP 別 • 推定 bps",
+      "gridPos": {
+        "x": 0,
+        "y": 97,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROM}"
+      },
+      "targets": [
+        {
+          "expr": "sum by (src_vtep) (rate(vxlan_bytes_total{agent_ip=~\"${agent:regex}\",src_vtep=~\"${src:regex}\",dst_vtep=~\"${dst:regex}\",vni=~\"${vni:regex}\"}[$window])) * 8",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROM}"
+          },
+          "legendFormat": "{{src_vtep}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic",
+            "fixedColor": "green"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "宛先 VTEP 別 • 推定 bps",
+      "gridPos": {
+        "x": 12,
+        "y": 97,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROM}"
+      },
+      "targets": [
+        {
+          "expr": "sum by (dst_vtep) (rate(vxlan_bytes_total{agent_ip=~\"${agent:regex}\",src_vtep=~\"${src:regex}\",dst_vtep=~\"${dst:regex}\",vni=~\"${vni:regex}\"}[$window])) * 8",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROM}"
+          },
+          "legendFormat": "{{dst_vtep}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "VTEP ペア × VNI • 推定 bps",
+      "gridPos": {
+        "x": 0,
+        "y": 105,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROM}"
+      },
+      "targets": [
+        {
+          "expr": "sum by (src_vtep,dst_vtep,vni) (rate(vxlan_bytes_total{agent_ip=~\"${agent:regex}\",src_vtep=~\"${src:regex}\",dst_vtep=~\"${dst:regex}\",vni=~\"${vni:regex}\"}[$window])) * 8",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROM}"
+          },
+          "legendFormat": "{{src_vtep}} → {{dst_vtep}} / {{vni}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic",
+            "fixedColor": "green"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "VTEP ペア × VNI • 推定 pps",
+      "gridPos": {
+        "x": 0,
+        "y": 113,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROM}"
+      },
+      "targets": [
+        {
+          "expr": "sum by (src_vtep,dst_vtep,vni) (rate(vxlan_packets_total{agent_ip=~\"${agent:regex}\",src_vtep=~\"${src:regex}\",dst_vtep=~\"${dst:regex}\",vni=~\"${vni:regex}\"}[$window]))",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROM}"
+          },
+          "legendFormat": "{{src_vtep}} → {{dst_vtep}} / {{vni}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "pps",
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic",
+            "fixedColor": "green"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "VNI 別 • 実サンプル数 / 秒",
+      "gridPos": {
+        "x": 12,
+        "y": 113,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROM}"
+      },
+      "targets": [
+        {
+          "expr": "sum by (vni) (rate(vxlan_samples_total{agent_ip=~\"${agent:regex}\",src_vtep=~\"${src:regex}\",dst_vtep=~\"${dst:regex}\",vni=~\"${vni:regex}\"}[$window]))",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROM}"
+          },
+          "legendFormat": "VNI {{vni}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      }
+    }
+  ]
+}

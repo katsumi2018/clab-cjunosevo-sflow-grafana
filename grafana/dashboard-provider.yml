@@ -1,0 +1,6 @@
+apiVersion: 1
+providers:
+  - name: VXLAN sFlow
+    type: file
+    options:
+      path: /opt/dashboards

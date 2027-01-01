@@ -1,0 +1,59 @@
+name: cjunosevo-rr
+
+mgmt:
+  network: clab-mgmt
+  ipv4-subnet: 172.20.20.0/24
+
+topology:
+  nodes:
+    bngblaster:
+      kind: rtbrick_bngblaster
+      image: ghcr.io/rtbrick/bngblaster:1.3.0
+      mgmt-ipv4: 172.20.20.10
+      ports: ["8001:8001"]
+      binds:
+        - ./bngblaster/config.json:/var/bngblaster/evpn_test/config.json:ro
+        - ./bngblaster/routes:/opt/routes:ro
+
+    cjunosevo-rr:
+      kind: juniper_cjunosevolved
+      image: cjunosevolved:26.2R1.7-EVO
+      image-pull-policy: Never
+      mgmt-ipv4: 172.20.20.11
+      startup-config: junos/cjunosevo-rr-sflow.cfg
+      env:
+        CPTX_COSIM: "BX"
+
+    telegraf:
+      kind: linux
+      image: telegraf:1.41.0-alpine
+      mgmt-ipv4: 172.20.20.20
+      binds:
+        - ./telegraf/telegraf.conf:/etc/telegraf/telegraf.conf:ro
+
+    prometheus:
+      kind: linux
+      image: prom/prometheus:v3.17.0
+      mgmt-ipv4: 172.20.20.30
+      ports: ["9090:9090"]
+      binds:
+        - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+
+    grafana:
+      kind: linux
+      image: grafana/grafana:13.4.1
+      mgmt-ipv4: 172.20.20.40
+      ports: ["3000:3000"]
+      env:
+        GF_SECURITY_ADMIN_USER: "admin"
+        GF_SECURITY_ADMIN_PASSWORD: "admin123"
+        GF_PLUGINS_PREINSTALL_SYNC: "volkovlabs-echarts-panel@7.3.0"
+        GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: "/opt/dashboards/vxlan-sflow-sankey.json"
+      binds:
+        - ./grafana/prometheus-datasource.yml:/etc/grafana/provisioning/datasources/prometheus.yml:ro
+        - ./grafana/dashboard-provider.yml:/etc/grafana/provisioning/dashboards/vxlan.yml:ro
+        - ./grafana/vxlan-sflow-sankey.json:/opt/dashboards/vxlan-sflow-sankey.json:ro
+
+  links:
+    - endpoints: ["bngblaster:eth1", "cjunosevo-rr:et-0/0/0"]
+    - endpoints: ["bngblaster:eth2", "cjunosevo-rr:et-0/0/1"]

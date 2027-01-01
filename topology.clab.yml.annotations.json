@@ -1,0 +1,51 @@
+{
+  "freeTextAnnotations": [],
+  "freeShapeAnnotations": [],
+  "trafficRateAnnotations": [],
+  "scriptButtonAnnotations": [],
+  "groupStyleAnnotations": [],
+  "networkNodeAnnotations": [],
+  "nodeAnnotations": [
+    {
+      "id": "cjunosevo-rr",
+      "interfacePattern": "eth{n:4}",
+      "position": {
+        "x": 240,
+        "y": 360
+      }
+    },
+    {
+      "id": "bngblaster",
+      "position": {
+        "x": 80,
+        "y": 360
+      }
+    },
+    {
+      "id": "telegraf",
+      "position": {
+        "x": 60,
+        "y": 500
+      }
+    },
+    {
+      "id": "prometheus",
+      "position": {
+        "x": 200,
+        "y": 500
+      }
+    },
+    {
+      "id": "grafana",
+      "position": {
+        "x": 340,
+        "y": 500
+      }
+    }
+  ],
+  "edgeAnnotations": [],
+  "aliasEndpointAnnotations": [],
+  "viewerSettings": {
+    "nodeStyle": "boxed"
+  }
+}

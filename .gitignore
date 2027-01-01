@@ -1,0 +1,5 @@
+# Containerlab generated directories
+/clab-cjunosevo-rr/
+
+# Packet capture files
+*.pcapng

@@ -2,7 +2,13 @@
 
 cJunosEvolvedが中継するVXLANトラフィックをsFlowでサンプリングし、Grafanaで **Source VTEP → VNI → Destination VTEP** の順に表示します。Sankey diagramの線の太さは推定帯域（bps）を表します。
 
+![image.png](https://qiita-image-store.s3.ap-northeast-1.amazonaws.com/0/3043279/55dfe5fc-cc3b-423f-a70b-b7c69d17c935.png)
+
 TelegrafがsFlowからVTEPとVNIを取り出し、Prometheusが集計結果を収集します。検証用のトラフィックはBNG Blasterで生成します。
+
+詳しくはこちらをご確認ください。
+
+https://qiita.com/k-maki/items/a0273d74704d2678f0b9
 
 ## 1. 起動前の準備
 
